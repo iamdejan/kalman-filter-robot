@@ -1,0 +1,70 @@
+ekf_filter_node:
+  ros__parameters:
+    # -------------------------------------------------------------------
+    # Core Node Settings
+    # -------------------------------------------------------------------
+    frequency: 50.0             # Output publish rate in Hz
+    two_d_mode: true            # Set to true for 2D planar robots (ignores Z, Roll, Pitch)
+    publish_tf: true            # Broadcast odom -> base_footprint transform
+    transform_time_offset: 0.0
+
+    # -------------------------------------------------------------------
+    # Coordinate Frames
+    # -------------------------------------------------------------------
+    map_frame: map
+    odom_frame: odom
+    base_link_frame: base_footprint
+    world_frame: odom           # Single EKF mode: output frame is 'odom'
+
+    # -------------------------------------------------------------------
+    # Sensor 1: Wheel Odometry (from Gazebo diff-drive plugin)
+    # -------------------------------------------------------------------
+    odom0: odom_raw
+    odom0_config: [
+      false, false, false,      # x,     y,     z
+      false, false, false,      # roll,  pitch, yaw
+      true,  true,  false,      # vx,    vy,    vz   (Linear velocities)
+      false, false, true,       # vroll, vpitch, vyaw (Angular velocity Z)
+      false, false, false       # ax,    ay,    az
+    ]
+    odom0_queue_size: 10
+    odom0_differential: false
+    odom0_relative: false
+
+    # -------------------------------------------------------------------
+    # Sensor 2: IMU (from Gazebo IMU plugin)
+    # -------------------------------------------------------------------
+    imu0: imu/data
+    imu0_config: [
+      false, false, false,      # x,     y,     z
+      false, false, true,       # roll,  pitch, yaw (Orientation - Yaw only)
+      false, false, false,      # vx,    vy,    vz
+      false, false, true,       # vroll, vpitch, vyaw (Angular velocity Z)
+      true,  false, false       # ax,    ay,    az   (Linear acceleration X)
+    ]
+    imu0_queue_size: 10
+    imu0_differential: false
+    imu0_relative: true         # Zeroes initial IMU yaw heading on node startup
+    imu0_remove_gravitational_acceleration: true
+
+    # -------------------------------------------------------------------
+    # Process Noise Covariance (Q matrix diagonal)
+    # Controls how much the filter trusts the internal motion model
+    # -------------------------------------------------------------------
+    process_noise_covariance: [
+      0.05, 0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,
+      0.0,  0.05, 0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,
+      0.0,  0.0,  0.06, 0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,
+      0.0,  0.0,  0.0,  0.03, 0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,
+      0.0,  0.0,  0.0,  0.0,  0.03, 0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,
+      0.0,  0.0,  0.0,  0.0,  0.0,  0.06, 0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,
+      0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.025,0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,
+      0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.025,0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,
+      0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.04, 0.0,  0.0,  0.0,  0.0,  0.0,  0.0,
+      0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.01, 0.0,  0.0,  0.0,  0.0,  0.0,
+      0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.01, 0.0,  0.0,  0.0,  0.0,
+      0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.02, 0.0,  0.0,  0.0,
+      0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.01, 0.0,  0.0,
+      0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.01, 0.0,
+      0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0,  0.01
+    ]
